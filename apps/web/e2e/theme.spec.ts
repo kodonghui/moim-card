@@ -8,7 +8,10 @@ test('어두운 기기 설정에서도 배경, 글자, TDS 버튼은 라이트 �
       const body = getComputedStyle(document.body);
       const text = getComputedStyle(document.querySelector('p')!);
       const button = getComputedStyle(document.querySelector('button')!);
-      return { background: body.backgroundColor, color: text.color, buttonBackground: getComputedStyle(document.querySelector('button > div')!).backgroundColor, buttonColor: button.color };
+      const buttons = [...document.querySelectorAll('button')];
+      return { background: body.backgroundColor, color: text.color, buttonBackground: getComputedStyle(document.querySelector('button > div')!).backgroundColor, buttonColor: button.color,
+        weakBackground: getComputedStyle(buttons[1].querySelector('div')!).backgroundColor, weakColor: getComputedStyle(buttons[1]).color,
+        disabledBackground: getComputedStyle(buttons[2].querySelector('div')!).backgroundColor, disabledColor: getComputedStyle(buttons[2].querySelector('span')!).color };
     });
     await context.close();
     return value;
@@ -18,5 +21,7 @@ test('어두운 기기 설정에서도 배경, 글자, TDS 버튼은 라이트 �
   expect(light.color).toBe('rgb(25, 31, 40)');
   expect(light.buttonBackground).toBe('rgb(27, 100, 218)');
   expect(light.buttonColor).toBe('rgb(255, 255, 255)');
+  expect(light.disabledBackground).toBe('rgb(229, 232, 235)');
+  expect(light.disabledColor).toBe('rgb(78, 89, 104)');
   expect(await colors('dark')).toEqual(light);
 });

@@ -24,6 +24,9 @@ export default defineConfig(({ command, mode }) => {
     if (!api) throw new Error('VITE_API_BASE_URL is required for production builds');
     try { if (new URL(api).protocol !== 'https:') throw new Error('not HTTPS'); }
     catch { throw new Error('VITE_API_BASE_URL must be an HTTPS URL'); }
+    if (!/^[a-z][a-z0-9-]*$/.test(env.VITE_APP_NAME || '')) throw new Error('VITE_APP_NAME must be a valid miniapp name');
+    try { if (!env.VITE_OG_IMAGE_URL || new URL(env.VITE_OG_IMAGE_URL).protocol !== 'https:') throw new Error('invalid OG URL'); }
+    catch { throw new Error('VITE_OG_IMAGE_URL must be an absolute HTTPS URL'); }
   }
   return {
   plugins: [react(), provenance()],
