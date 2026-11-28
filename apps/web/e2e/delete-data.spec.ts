@@ -31,6 +31,14 @@ test('현황과 확인 창을 표시하고 취소하면 요청하지 않는다',
   await page.getByRole('button', { name: '지우기', exact: true }).click(); await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button', { name: '취소' }).click(); await expect(page.getByRole('dialog')).not.toBeVisible(); expect(calls()).toHaveLength(0);
 });
+test('삭제 중에는 확인 창에서 Escape와 취소가 막힌다', async ({ page }) => {
+  await prism(page, 'data-summary', [{ code: 200, example: 'nothing' }]); await prism(page, 'delete', [{ code: 204, delay: 2000 }]);
+  await page.goto('/me/delete'); await page.getByRole('button', { name: '지우기', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '내 데이터를 지울까요?' });
+  await expect(dialog).toHaveCSS('border-radius', '20px'); await expect(dialog.locator('.dialog-actions')).toHaveCSS('display', 'flex');
+  await dialog.getByRole('button', { name: '지우기' }).click(); await expect(dialog.getByRole('button', { name: '취소' })).toBeDisabled();
+  await page.keyboard.press('Escape'); await expect(dialog).toBeVisible(); await expect(page.getByRole('heading', { name: '지웠어요' })).toBeVisible();
+});
 test('빈 현황에서도 사용자 ID를 지운다고 안내한다', async ({ page }) => {
   await prism(page, 'data-summary', [{ code: 200, example: 'nothing' }]); await page.goto('/me/delete'); await expect(page.getByText('지울 응답과 알림 신청이 없어요. 사용자 ID는 지워요')).toBeVisible();
 });

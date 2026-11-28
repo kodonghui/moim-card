@@ -56,6 +56,6 @@ export function DeleteData() {
       {summary.openHostedRoomCount > 0 && <div className="room-notice"><p>내가 만든 열린 방 {summary.openHostedRoomCount}개는 바로 마감돼요</p></div>}
       {deleteError && <div role="alert"><p>지우지 못했어요. 아무것도 지우지 않았어요</p><button className="link-button" disabled={seconds > 0} onClick={() => void erase()}>{seconds ? `다시 시도 (${seconds}초)` : '다시 시도'}</button></div>}
       <div className="create-action"><Button display="block" disabled={deleting || seconds > 0} onClick={() => dialog.current?.showModal()}>지우기</Button></div>
-      <dialog ref={dialog} aria-labelledby="delete-confirm-title"><h2 id="delete-confirm-title">내 데이터를 지울까요?</h2><p>지운 것은 되돌릴 수 없어요</p><Button loading={deleting} disabled={deleting} onClick={() => void erase()}>지우기</Button><Button variant="weak" disabled={deleting} onClick={() => dialog.current?.close()}>취소</Button></dialog></>}
+      <dialog ref={dialog} aria-labelledby="delete-confirm-title" onCancel={event => { if (deleting) event.preventDefault(); }}><h2 id="delete-confirm-title">내 데이터를 지울까요?</h2><p>지운 것은 되돌릴 수 없어요</p><div className="dialog-actions"><Button variant="weak" disabled={deleting} onClick={() => dialog.current?.close()}>취소</Button><Button loading={deleting} disabled={deleting} onClick={() => void erase()}>지우기</Button></div></dialog></>}
   </main>;
 }
