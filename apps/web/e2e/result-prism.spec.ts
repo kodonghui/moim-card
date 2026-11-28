@@ -42,9 +42,9 @@ test('결과 새로고침 중에는 이전 현황과 진행 상태를 함께 표
   await expect(page.getByText(/4명 중 3명 답했어요/)).toBeVisible(); await expect(page.getByRole('button', { name: '새로고침' })).toBeVisible();
 });
 test('마감된 방에서는 알림을 표시하지 않고 최종 카드로 간다', async ({ page }) => {
-  await prism(page, '/my-profile', [{ code: 200, example: 'three-axes' }]); await prism(page, '', [{ code: 200, example: 'closed' }]); await enter(page);
+  await prism(page, '/my-profile', [{ code: 200, example: 'three-axes' }]); await prism(page, '', [{ code: 200, example: 'closed' }]); await prism(page, '/card', [{ code: 200, example: 'final' }]); await enter(page);
   await expect(page.getByText('방이 마감됐어요')).toBeVisible(); await expect(page.getByRole('button', { name: '알림 받기' })).toHaveCount(0);
-  await page.getByRole('button', { name: '최종 카드 보기' }).click(); await expect(page).toHaveURL(/\/room\/final$/);
+  await page.getByRole('button', { name: '최종 카드 보기' }).click(); await expect(page).toHaveURL(/\/room\/final$/); await expect(page.getByRole('article', { name: '합의 카드' })).toBeVisible();
 });
 for (const [code, example, heading] of [[403, 'origin-not-allowed', '지금은 쓸 수 없어요'], [404, 'room-not-found', '이 방은 없거나 보관 기간이 지났어요']] as const) test(`성향 ${code} 안내`, async ({ page }) => {
   await prism(page, '/my-profile', [{ code, example }]); await prism(page, '', [{ code: 200, example: 'open-host' }]); await enter(page);
