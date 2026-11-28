@@ -40,6 +40,7 @@ export function CardScreen() {
       operation.current ??= client.operation(`${path}/close`, { method: 'POST', idempotent: true });
       await operation.current(); dialog.current?.close(); navigate('/room/final', true);
     } catch (err) {
+      if (err instanceof ApiError && [400, 403, 404, 409].includes(err.problem.status)) operation.current = undefined;
       if (err instanceof ApiError && err.problem.code === 'not_host') { setHostAllowed(false); dialog.current?.close(); setError('not-host'); }
       else if (err instanceof ApiError && err.problem.code === 'not_enough_responses') { dialog.current?.close(); await load(); setError('not-enough'); }
       else if (err instanceof ApiError && ['origin_not_allowed', 'room_not_found', 'unauthenticated', 'reauthentication_failed'].includes(err.problem.code)) { dialog.current?.close(); failure(err); }
@@ -56,6 +57,6 @@ export function CardScreen() {
       {card.stage !== 'none' && <div className="card-actions"><Button display="block" disabled>카드 저장</Button><Button display="block" disabled>단톡방에 보내기</Button></div>}
       {room.myRole === 'host' && hostAllowed && <section><h2>방장에게만 보여요</h2><Button display="block" disabled={room.submittedCount < 2} onClick={() => dialog.current?.showModal()}>지금 마감하기</Button>{room.submittedCount < 2 && <p>2명 이상이 답하면 마감할 수 있어요</p>}</section>}
       <button className="link-button" onClick={() => navigate('/room/result')}>내 모임 성향 다시 보기</button>
-      <dialog ref={dialog}><h2>지금 마감할까요?</h2><p>마감하면 더 답할 수 없어요. 지금 {room.submittedCount}명의 답으로 최종 카드가 만들어져요</p>{closeError !== undefined && <div role="alert"><p>잠시 뒤 다시 해 주세요</p>{closeError && <p>오류 번호 {closeError}</p>}</div>}<Button loading={closing} disabled={closing || seconds > 0} onClick={() => void close()}>{seconds ? `다시 시도 (${seconds}초)` : closeError !== undefined ? '다시 시도' : '마감하기'}</Button><Button variant="weak" disabled={closing} onClick={() => dialog.current?.close()}>취소</Button></dialog></>}
+      <dialog ref={dialog} aria-labelledby="close-confirm-title" onCancel={event => { if (closing) event.preventDefault(); }}><h2 id="close-confirm-title">지금 마감할까요?</h2><p>마감하면 더 답할 수 없어요. 지금 {room.submittedCount}명의 답으로 최종 카드가 만들어져요</p>{closeError !== undefined && <div role="alert"><p>잠시 뒤 다시 해 주세요</p>{closeError && <p>오류 번호 {closeError}</p>}</div>}<div className="dialog-actions"><Button variant="weak" disabled={closing} onClick={() => dialog.current?.close()}>취소</Button><Button loading={closing} disabled={closing || seconds > 0} onClick={() => void close()}>{seconds ? `다시 시도 (${seconds}초)` : closeError !== undefined ? '다시 시도' : '마감하기'}</Button></div></dialog></>}
   </main>;
 }

@@ -58,6 +58,20 @@ test('2명 미만 마감 거절은 안내하고 현황을 새로 불러온다', 
   await setup(page); await prism(page, '/close', [{ code: 409, example: 'not-enough' }]); await enter(page); await confirm(page);
   await expect(page.getByText('2명 이상이 답해야 마감할 수 있어요')).toBeVisible(); await expect(page.getByRole('dialog')).not.toBeVisible();
 });
+test('응답 부족으로 거절된 뒤에는 새 요청 ID로 마감할 수 있다', async ({ page }) => {
+  await setup(page); const keys = await prism(page, '/close', [{ code: 409, example: 'not-enough' }, { code: 200, example: 'closed-now' }]);
+  await enter(page); await confirm(page); await expect(page.getByText('2명 이상이 답해야 마감할 수 있어요')).toBeVisible();
+  await page.getByRole('button', { name: '지금 마감하기' }).click(); await page.getByRole('dialog').getByRole('button', { name: '마감하기' }).click();
+  await expect(page).toHaveURL(/\/room\/final$/); expect(keys()).toHaveLength(2); expect(keys()[0]).not.toBe(keys()[1]);
+});
+test('마감 확인 창은 토큰 스타일이며 요청 중 Escape로 닫히지 않는다', async ({ page }) => {
+  await setup(page); await prism(page, '/close', [{ code: 200, example: 'closed-now', delay: 2000 }]); await enter(page);
+  await page.getByRole('button', { name: '지금 마감하기' }).click(); const dialog = page.getByRole('dialog', { name: '지금 마감할까요?' });
+  await expect(dialog).toHaveCSS('border-radius', '20px'); await expect(dialog).toHaveCSS('padding-top', '24px');
+  await expect(dialog.locator('.dialog-actions')).toHaveCSS('display', 'flex');
+  await dialog.getByRole('button', { name: '마감하기' }).click(); await page.keyboard.press('Escape'); await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/room\/final$/);
+});
 test('마감 서버 오류는 확인 창에 보이고 같은 요청 ID로 재시도한다', async ({ page }) => {
   await setup(page); const keys = await prism(page, '/close', [{ code: 500 }, { code: 200, example: 'closed-now' }]); await enter(page); await confirm(page);
   await expect(page.getByRole('dialog').getByText('잠시 뒤 다시 해 주세요')).toBeVisible(); await page.getByRole('dialog').getByRole('button', { name: '다시 시도' }).click();
