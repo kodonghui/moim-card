@@ -6,3 +6,7 @@ compatibility_date = "2025-04-01"
 # place a real account or database identifier in this repository.
 [triggers]
 crons = ["* * * * *", "0 * * * *"]
+
+# Static OG image is served publicly before API Origin/session checks.
+[assets]
+directory = "./public"

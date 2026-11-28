@@ -1,5 +1,9 @@
 import { Share, getPlatformOS, getTossAppVersion } from '@apps-in-toss/web-framework';
-export const OG_IMAGE = 'https://raw.githubusercontent.com/kodonghui/moim-card/main/design/og/share-card.png';
+export function ogImageUrl(): string {
+  const value = import.meta.env.VITE_OG_IMAGE_URL || '';
+  try { if (new URL(value).protocol === 'https:') return value; } catch { /* Missing or malformed configuration is reported by the share action. */ }
+  throw new Error('invalid OG image configuration');
+}
 export function supportsOg(version: string, os: 'ios' | 'android'): boolean {
   if (!/^\d+\.\d+\.\d+$/.test(version)) return false;
   const actual = version.split('.').map(Number), minimum = [5, os === 'ios' ? 239 : 240, 0];
@@ -15,7 +19,7 @@ export async function shareRoom(appName: string, room: string): Promise<'update'
   try { supported = supportsOg(getTossAppVersion(), getPlatformOS()); } catch { /* Treat unknown app versions as unsupported. */ }
   if (!supported) return 'update';
   const path = invitationPath(appName, room);
-  const link = await Share.createLink({ path, ogImageUrl: OG_IMAGE });
+  const link = await Share.createLink({ path, ogImageUrl: ogImageUrl() });
   await Share.sendMessage({ message: link });
   return 'shared';
 }
