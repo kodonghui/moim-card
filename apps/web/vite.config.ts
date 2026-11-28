@@ -27,6 +27,7 @@ export default defineConfig(({ command, mode }) => {
     if (!/^[a-z][a-z0-9-]*$/.test(env.VITE_APP_NAME || '')) throw new Error('VITE_APP_NAME must be a valid miniapp name');
     try { if (!env.VITE_OG_IMAGE_URL || new URL(env.VITE_OG_IMAGE_URL).protocol !== 'https:') throw new Error('invalid OG URL'); }
     catch { throw new Error('VITE_OG_IMAGE_URL must be an absolute HTTPS URL'); }
+    if (!env.VITE_OPERATOR_NAME?.trim() || !env.VITE_OPERATOR_CONTACT?.trim()) throw new Error('VITE_OPERATOR_NAME and VITE_OPERATOR_CONTACT are required for production builds');
   }
   return {
   plugins: [react(), provenance()],

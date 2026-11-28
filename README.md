@@ -6,7 +6,7 @@
 
 ## 개발 명령
 
-Node.js 22와 Corepack을 준비한 뒤 저장소 루트에서 실행해요.
+Node.js 22와 Corepack을 준비한 뒤 저장소 루트에서 실행해요. 빌드 전에 운영자 이름과 연락처를 환경 변수 `VITE_OPERATOR_NAME`, `VITE_OPERATOR_CONTACT`로 지정해요.
 
 ```sh
 corepack enable
@@ -38,4 +38,4 @@ pnpm --filter @moim-card/apps-web dev
 pnpm dlx @stoplight/prism-cli mock api/openapi.yaml
 ```
 
-운영 빌드에는 실제 HTTPS API 주소 `VITE_API_BASE_URL`, 확정된 앱 이름 `VITE_APP_NAME`, Workers가 제공하는 OG 이미지의 HTTPS 절대 주소 `VITE_OG_IMAGE_URL`을 환경 변수로 전달해요. 이미지 정적 경로는 `/og/share-card-f2d238d90da13b50.png`이며 실제 스테이징·운영 주소는 TASK-050에서 정해요. 개발 서버에서만 API 주소가 없을 때 로컬 Prism 주소를 사용해요.
+운영 빌드에는 실제 HTTPS API 주소 `VITE_API_BASE_URL`, 확정된 앱 이름 `VITE_APP_NAME`, Workers가 제공하는 OG 이미지의 HTTPS 절대 주소 `VITE_OG_IMAGE_URL`을 환경 변수로 전달해요. 이미지 정적 경로는 `/og/share-card-f2d238d90da13b50.png`이며 실제 스테이징·운영 주소는 TASK-050에서 정해요. 개발 서버에서만 API 주소가 없을 때 로컬 Prism 주소를 사용해요. 운영자 이름이나 연락처가 없으면 운영 빌드는 실패해요. 이 값은 약관과 개인정보처리방침에 표시되며, 확정된 값은 저장소 밖에서 주입해요.

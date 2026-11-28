@@ -30,6 +30,8 @@ jobs:
           VITE_API_BASE_URL: https://example.invalid
           VITE_APP_NAME: ci-mock
           VITE_OG_IMAGE_URL: https://example.invalid/og/share-card.png
+          VITE_OPERATOR_NAME: CI operator
+          VITE_OPERATOR_CONTACT: ci@example.invalid
       - run: pnpm --filter @moim-card/apps-web exec playwright install --with-deps chromium
       - run: pnpm --filter @moim-card/apps-web test:browser
       - run: python3 scripts/check-tokens.py
